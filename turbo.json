@@ -5,15 +5,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
-    "test": {
-      "outputs": []
-    },
-    "typecheck": {
-      "outputs": []
-    },
+    "test": {},
+    "typecheck": {},
     "check": {
-      "dependsOn": ["^build"],
-      "outputs": []
+      "dependsOn": ["^build"]
     },
     "dev": {
       "cache": false,

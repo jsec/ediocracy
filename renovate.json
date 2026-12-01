@@ -4,6 +4,9 @@
     "config:best-practices"
   ],
   "timezone": "America/Detroit",
+  "schedule": [
+    "* * 1-7,15-21 * 6"
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
@@ -11,22 +14,6 @@
     ]
   },
   "packageRules": [
-    {
-      "description": "Run dependency updates on the first and third Saturday every month.",
-      "matchUpdateTypes": [
-        "major",
-        "minor",
-        "patch",
-        "pin",
-        "pinDigest",
-        "digest",
-        "bump",
-        "replacement"
-      ],
-      "schedule": [
-        "* * 1-7,15-21 * 6"
-      ]
-    },
     {
       "description": "Wait 7 days before patch and minor updates.",
       "matchUpdateTypes": [
