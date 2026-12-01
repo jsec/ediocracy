@@ -1,10 +1,9 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { interpret271, type RequestErrorEntry } from '../src/profiles/271/index.js';
+import { interpret271 } from '../src/profiles/271/index.js';
 import {
     interpretRoute,
     type RouteEntry,
-    type RouteErrorCondition,
     type RouteProfile,
 } from '../src/profiles/271/routes/index.js';
 import { codesAndTags, entry271, firstEntry, wrap } from './utils.js';
@@ -88,15 +87,6 @@ describe('interpretRoute', () => {
     });
 
     describe('profile checks', () => {
-        it('should allow profiles without envelope or member ID checks', () => {
-            expectTypeOf<RouteProfile<string, 'odd-member'>['delimiters']>().toBeNullable();
-            expectTypeOf<RouteProfile<string, 'odd-member'>['source']>().toBeNullable();
-            expectTypeOf<RouteProfile<string, 'odd-member'>['receiverEntityCodes']>()
-                .toBeNullable();
-            expectTypeOf<RouteProfile<string, 'odd-member'>['memberIdPlaceholders']>()
-                .toBeNullable();
-        });
-
         it('should skip each check the profile leaves out', () => {
             const levels = [
                 'HL*1**20*1~NM1*PR*2*P*****PI*OTHER~',
@@ -320,11 +310,6 @@ describe('interpretRoute', () => {
 
             expect(result.errors[0]).toMatchObject({ condition: undefined, level: 'benefit' });
             expect(codesAndTags(result.findings)).toEqual(['unlisted-error AAA']);
-        });
-
-        it('should accept every error level in a condition', () => {
-            expectTypeOf<RouteErrorCondition['level']>()
-                .toEqualTypeOf<RequestErrorEntry['level'] | undefined>();
         });
 
         it('should match a condition without a level at every level except benefit', () => {

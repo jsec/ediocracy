@@ -1,4 +1,3 @@
-import type { LoopFindingCode } from '../../../loops/types.js';
 import type { Segment } from '../../../reader/segment.js';
 import type { Finding } from '../../../reader/types.js';
 
@@ -99,8 +98,8 @@ export type Response999 = {
 export type Response999FindingCode
     = 'invalid-number'
         | 'missing-segment'
-        | 'unexpected-version'
-        | Extract<LoopFindingCode, 'unexpected-segment'>;
+        | 'unexpected-segment'
+        | 'unexpected-version';
 
 /** A segment in error (loop 2100: IK3, its CTX segments and its element errors). */
 export type SegmentError = {

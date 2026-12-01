@@ -219,7 +219,7 @@ describe('interpret271', () => {
             });
         });
 
-        it('should report a benefit error under a dependent with no member ID', () => {
+        it('should report a benefit error on a dependent with no member ID', () => {
             const response = respond(`${SOURCE_AND_RECEIVER}HL*3*2*22*1~NM1*IL*1*DOE*JOHN****MI*M1~`
                 + 'HL*4*3*23*0~NM1*03*1*DOE*JANE~EB*1**30~AAA*Y**72*C~');
             const eligibility = interpret271(response);

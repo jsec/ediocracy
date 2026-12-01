@@ -117,12 +117,7 @@ export function thrown(text: string): X12SyntaxError {
 
 // Wraps body segments in an interchange, group, and transaction set with correct counts.
 export function transactionOf(body: string): Transaction {
-    // SE01 counts the ST and SE as well as the body.
-    const count = body.split('~').filter(segment => segment !== '').length + 2;
-    const isa = 'ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *260914*1200*^*00501*000000001*0*P*:~';
-    const text = `${isa}GS*HS*S*R*20260914*1200*1*X*005010X279A1~ST*999*0001~${body}SE*${count}*0001~GE*1*1~IEA*1*000000001~`;
-
-    return firstTransaction(text);
+    return firstTransaction(wrap999(body));
 }
 
 // Wraps an ST…SE transaction set in an interchange and group.
@@ -130,4 +125,14 @@ export function wrap(transactionSet: string, repetition = '^'): string {
     const isa = `ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *060501*1319*${repetition}*00501*000000001*0*P*:~`;
 
     return `${isa}GS*HB*S*R*20060501*1319*1*X*005010X279A1~${transactionSet.trim()}GE*1*1~IEA*1*000000001~`;
+}
+
+// Wraps 999 body segments in an interchange, group and ST…SE. SE01 counts the ST and SE too.
+export function wrap999(body: string, versions: { gs08?: string; st03?: string } = {}): string {
+    const isa = 'ISA*00*          *00*          *ZZ*CMS            *ZZ*SUBMITTERID    *261102*1200*^*00501*000000001*0*P*:~';
+    const count = body.split('~').filter(segment => segment !== '').length + 2;
+    const gs = `GS*FA*CMS*SUBMITTERID*20261102*1200*1*X*${versions.gs08 ?? '005010X231A1'}~`;
+    const st = `ST*999*0001*${versions.st03 ?? '005010X231A1'}~`;
+
+    return `${isa}${gs}${st}${body}SE*${count}*0001~GE*1*1~IEA*1*000000001~`;
 }

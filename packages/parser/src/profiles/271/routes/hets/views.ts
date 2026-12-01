@@ -28,7 +28,7 @@ export function readMedicare(
     const street = person.address.find(segment => segment.tag === 'N3');
     const hasPlaceholderAddress = street?.element(1) === ADDRESS_PLACEHOLDER;
 
-    if (street && hasPlaceholderAddress) {
+    if (hasPlaceholderAddress) {
         report('placeholder-address', street, `N301 "${ADDRESS_PLACEHOLDER}" is not an address`);
     }
 

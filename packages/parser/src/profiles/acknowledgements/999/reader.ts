@@ -15,6 +15,7 @@ import type {
 
 import { buildLoops } from '../../../loops/loops.js';
 import { DIGITS_ONLY } from '../../../reader/constants.js';
+import { findTransactions } from '../../../reader/reader.js';
 
 const VERSION = '005010X231A1';
 
@@ -262,35 +263,23 @@ export function read999s(document: X12Document): {
     /** The acknowledgment. */
     response: Response999;
 }[] {
-    const responses = [];
+    return findTransactions(document, '999').map((entry) => {
+        const response = read999(entry.transaction);
 
-    for (const interchange of document.interchanges) {
-        for (const group of interchange.groups) {
-            for (const transaction of group.transactions) {
-                if (transaction.header.element(1) !== '999') {
-                    continue;
-                }
-
-                const response = read999(transaction);
-
-                if (group.header.element(8) !== VERSION) {
-                    response.findings.push({
-                        code: 'unexpected-version',
-                        message: `GS08 is not ${VERSION}`,
-                        segment: group.header,
-                    });
-                }
-
-                responses.push({
-                    group,
-                    interchange,
-                    response,
-                });
-            }
+        if (entry.group.header.element(8) !== VERSION) {
+            response.findings.push({
+                code: 'unexpected-version',
+                message: `GS08 is not ${VERSION}`,
+                segment: entry.group.header,
+            });
         }
-    }
 
-    return responses;
+        return {
+            group: entry.group,
+            interchange: entry.interchange,
+            response,
+        };
+    });
 }
 
 function readResult(segment: Segment, firstErrorPosition: number): TransactionSetResult {

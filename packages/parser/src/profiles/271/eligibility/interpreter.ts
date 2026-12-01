@@ -266,6 +266,11 @@ export function allDependents(person: Person): Person[] {
     return person.dependents.flatMap(dependent => [dependent, ...allDependents(dependent)]);
 }
 
+// Each subscriber followed by all of its dependents, in response order.
+export function allMembers(subscribers: Person[]): Person[] {
+    return subscribers.flatMap(subscriber => [subscriber, ...allDependents(subscriber)]);
+}
+
 /**
  * Reads the date of a benefit's first DTP with the given DTP01.
  *

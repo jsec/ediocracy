@@ -80,7 +80,7 @@ export type Person = Party & {
     dates: Segment[];
     /** Date of birth and gender (DMG segment). */
     demographics: Segment | undefined;
-    /** The dependents listed under this person. */
+    /** The dependents whose HL02 is this person's HL01. */
     dependents: Person[];
     /**
      * Name loops after the first in this level, in order. Each holds its NM1 and REF segments.

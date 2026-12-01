@@ -51,7 +51,7 @@ describe('read271', () => {
             expect(response.subscribers).toEqual([]);
         });
 
-        it('should report an EB under the receiver in GX12-025', () => {
+        it('should report an EB in the 2000B level in GX12-025', () => {
             const response = only271(readFixture('x12/GX12-025-271-unknown-response-values.x12'));
             const findings = response.findings.map(({ code, segment }) => `${code} ${segment.tag}`);
 

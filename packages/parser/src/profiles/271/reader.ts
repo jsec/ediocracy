@@ -4,6 +4,7 @@ import type { Finding, FunctionalGroup, Interchange, Transaction, X12Document } 
 import type { Benefit, Party, Person, RequestError, Response271, Response271FindingCode } from './types.js';
 
 import { buildLoops } from '../../loops/loops.js';
+import { findTransactions } from '../../reader/reader.js';
 
 const VERSION = '005010X279A1';
 const MAX_MODIFIERS = 4;
@@ -44,7 +45,7 @@ function subscriberOrDependentLevel(letter: 'C' | 'D'): LoopSpec {
     };
 }
 
-// Member lists follow the X279A1 loop structure.
+// Loop IDs and segment tags from the 005010X279A1 guide.
 const eligibilityResponseGrammar: Grammar = {
     header: ['BHT'],
     hierarchy: {
@@ -109,7 +110,9 @@ class EligibilityResponseReader {
     #readPerson(level: Loop): Person {
         const nameLoops = findNameLoops(level);
 
-        for (const nameLoop of nameLoops.slice(1)) {
+        const [firstNameLoop, ...otherNameLoops] = nameLoops;
+
+        for (const nameLoop of otherNameLoops) {
             this.#report('unexpected-segment', nameLoop.segments[0], `A second NM1 in loop ${level.id}`);
         }
 
@@ -118,16 +121,14 @@ class EligibilityResponseReader {
             .filter(loop => loop.id.startsWith('2110'))
             .map(loop => readBenefit(loop));
         const dependents = level.loops.filter(loop => loop.id === '2000D').map(loop => this.#readPerson(loop));
-        const nameSegments = nameLoops[0]?.segments ?? [];
-        const otherNames = nameLoops
-            .slice(1)
-            .map(nameLoop => ({
-                name: nameLoop.segments[0],
-                references: nameLoop.segments.filter(segment => segment.tag === 'REF'),
-            }));
+        const nameSegments = firstNameLoop?.segments ?? [];
+        const otherNames = otherNameLoops.map(nameLoop => ({
+            name: nameLoop.segments[0],
+            references: nameLoop.segments.filter(segment => segment.tag === 'REF'),
+        }));
 
         return {
-            ...readParty(level, nameLoops[0]),
+            ...readParty(level, firstNameLoop),
             address: nameSegments.filter(segment => segment.tag === 'N3' || segment.tag === 'N4'),
             benefits,
             dates: nameSegments.filter(segment => segment.tag === 'DTP'),
@@ -140,7 +141,10 @@ class EligibilityResponseReader {
         };
     }
 
-    // 2000B nests under 2000A and 2000C under 2000B through HL02, so every level is visited.
+    /*
+     * HL02 of a 2000B names its 2000A, and HL02 of a 2000C names its 2000B, so the recursion
+     * reaches every level.
+     */
     #readSourcesReceiversAndSubscribers(loops: Loop[]): void {
         for (const loop of loops) {
             if (loop.id === '2000C') {
@@ -216,35 +220,23 @@ export function read271s(document: X12Document): {
     /** The response. */
     response: Response271;
 }[] {
-    const responses = [];
+    return findTransactions(document, '271').map((entry) => {
+        const response = read271(entry.transaction);
 
-    for (const interchange of document.interchanges) {
-        for (const group of interchange.groups) {
-            for (const transaction of group.transactions) {
-                if (transaction.header.element(1) !== '271') {
-                    continue;
-                }
-
-                const response = read271(transaction);
-
-                if (group.header.element(8) !== VERSION) {
-                    response.findings.push({
-                        code: 'unexpected-version',
-                        message: `GS08 is not ${VERSION}`,
-                        segment: group.header,
-                    });
-                }
-
-                responses.push({
-                    group,
-                    interchange,
-                    response,
-                });
-            }
+        if (entry.group.header.element(8) !== VERSION) {
+            response.findings.push({
+                code: 'unexpected-version',
+                message: `GS08 is not ${VERSION}`,
+                segment: entry.group.header,
+            });
         }
-    }
 
-    return responses;
+        return {
+            group: entry.group,
+            interchange: entry.interchange,
+            response,
+        };
+    });
 }
 
 // The 2100 loops of a level. Each one opens with the NM1 that names the party.

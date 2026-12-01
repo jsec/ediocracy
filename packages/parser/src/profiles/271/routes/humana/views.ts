@@ -10,7 +10,7 @@ import type {
     StatusEntry,
 } from './types.js';
 
-import { allDependents, dateOf, isOneOf, toPlainDate } from '../../eligibility/interpreter.js';
+import { allMembers, dateOf, isOneOf, toPlainDate } from '../../eligibility/interpreter.js';
 import { readCoverageDates } from '../coverage-dates.js';
 
 type Report = (code: HumanaFindingCode, segment: Segment, message: string) => void;
@@ -187,7 +187,7 @@ function readPlans(person: Person): PlanEntry[] {
     });
 }
 
-// Only subscribers are compared: a dependent often carries the subscriber's member ID.
+// Only subscribers are compared: a dependent's NM109 is often the subscriber's member ID.
 function readSameIdMembers(person: Person, entry: RouteEntry): number[] {
     const subscribers = entry.response.subscribers;
 
@@ -195,7 +195,7 @@ function readSameIdMembers(person: Person, entry: RouteEntry): number[] {
         return [];
     }
 
-    const members = subscribers.flatMap(subscriber => [subscriber, ...allDependents(subscriber)]);
+    const members = allMembers(subscribers);
     const indexes: number[] = [];
 
     for (const [index, other] of members.entries()) {

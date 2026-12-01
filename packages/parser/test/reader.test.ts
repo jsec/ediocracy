@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { type ReaderFindingCode, readX12, type SyntaxErrorCode } from '../src/index.js';
-import { envelopeLines, fixtureDirectory, readFixture, singleEnvelope, thrown } from './utils.js';
+import { envelopeLines, fixtureDirectory, readFixture, singleEnvelope, thrown, wrap } from './utils.js';
 
 const x12FixtureDirectory = path.resolve(fixtureDirectory, 'x12');
 
@@ -231,9 +231,8 @@ describe('readX12', () => {
 
     describe('performance', () => {
         it('should read a 20 000-segment transaction in under 500 ms', () => {
-            const isa = 'ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *260914*1200*^*00501*000000001*0*P*:~';
             const body = 'REF*ZZ*X~'.repeat(20_000);
-            const text = `${isa}GS*HS*S*R*20260914*1200*1*X*005010X279A1~ST*271*0001~${body}SE*20002*0001~GE*1*1~IEA*1*000000001~`;
+            const text = wrap(`ST*271*0001~${body}SE*20002*0001~`);
 
             const start = performance.now();
             const document = readX12(text);

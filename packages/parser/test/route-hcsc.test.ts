@@ -115,7 +115,7 @@ describe('hcscProfile', () => {
             expect(results.flatMap(result => result.findings)).toEqual([]);
         });
 
-        it('should match a benefit-level 62 under a dependent', () => {
+        it('should match a benefit-level 62 on a benefit of a dependent', () => {
             const levels = `HL*1**20*1~${TEXAS}HL*2*1*21*1~${RECEIVER}HL*3*2*22*1~${SUBSCRIBER}`
                 + `HL*4*3*23*0~${DEPENDENT}EB*1**30~AAA*N**62*C~`;
 

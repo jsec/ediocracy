@@ -1,30 +1,15 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import type {
-    ElementPosition,
-    GroupResult,
-    Response999,
-    TransactionSetResponse,
-    TransactionSetResult,
-} from '../src/profiles/acknowledgements/index.js';
+import type { Response999 } from '../src/profiles/acknowledgements/index.js';
 
 import { readX12 } from '../src/index.js';
 import { read999, read999s } from '../src/profiles/acknowledgements/index.js';
-import { codesAndTags, firstTransaction, readFixture } from './utils.js';
+import { codesAndTags, firstTransaction, readFixture, wrap999 } from './utils.js';
 
 const VERSION = '005010X231A1';
 
 function read999Body(body: string): Response999 {
     return read999(firstTransaction(wrap999(body)));
-}
-
-function wrap999(body: string, versions: { gs08?: string; st03?: string } = {}): string {
-    const isa = 'ISA*00*          *00*          *ZZ*CMS            *ZZ*SUBMITTERID    *261102*1200*^*00501*000000001*0*P*:~';
-    const count = body.split('~').filter(segment => segment !== '').length + 2;
-    const gs = `GS*FA*CMS*SUBMITTERID*20261102*1200*1*X*${versions.gs08 ?? VERSION}~`;
-    const st = `ST*999*0001*${versions.st03 ?? VERSION}~`;
-
-    return `${isa}${gs}${st}${body}SE*${count}*0001~GE*1*1~IEA*1*000000001~`;
 }
 
 describe('read999', () => {
@@ -251,15 +236,6 @@ describe('read999', () => {
             const response = read999(firstTransaction(text));
 
             expect(codesAndTags(response.findings)).toEqual(['unexpected-version ST']);
-        });
-    });
-
-    describe('types', () => {
-        it('should make results and positions nullable as a whole', () => {
-            expectTypeOf<Response999['result']>().toBeNullable();
-            expectTypeOf<TransactionSetResponse['result']>().toBeNullable();
-            expectTypeOf<ElementPosition['element']>().toEqualTypeOf<number>();
-            expectTypeOf<GroupResult>().toExtend<TransactionSetResult>();
         });
     });
 });

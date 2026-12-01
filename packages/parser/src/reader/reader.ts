@@ -402,6 +402,39 @@ class Reader {
 }
 
 /**
+ * Lists the transaction sets in a document whose ST01 is `transactionSetId`, in order.
+ *
+ * @param document - The result of `readX12`.
+ * @param transactionSetId - The ST01 to look for, such as `271`.
+ * @returns Each transaction set with the interchange and functional group it came from.
+ */
+export function findTransactions(document: X12Document, transactionSetId: string): {
+    group: FunctionalGroup;
+    interchange: Interchange;
+    transaction: Transaction;
+}[] {
+    const found = [];
+
+    for (const interchange of document.interchanges) {
+        for (const group of interchange.groups) {
+            for (const transaction of group.transactions) {
+                if (transaction.header.element(1) !== transactionSetId) {
+                    continue;
+                }
+
+                found.push({
+                    group,
+                    interchange,
+                    transaction,
+                });
+            }
+        }
+    }
+
+    return found;
+}
+
+/**
  * Reads X12 text into its interchanges, functional groups and transaction sets.
  *
  * Problems that leave the structure readable, such as a control number that does not match, are
@@ -428,9 +461,9 @@ export function readX12(text: string): X12Document {
 }
 
 // Counts and N0 control numbers compare as integers when both are digits only.
-function isSameValue(first: string | undefined, second: string | undefined): boolean {
+function isSameValue(first: string | undefined, second: string): boolean {
     const isFirstDigitsOnly = first !== undefined && DIGITS_ONLY.test(first);
-    const isSecondDigitsOnly = second !== undefined && DIGITS_ONLY.test(second);
+    const isSecondDigitsOnly = DIGITS_ONLY.test(second);
 
     if (isFirstDigitsOnly && isSecondDigitsOnly) {
         return Number(first) === Number(second);

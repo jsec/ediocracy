@@ -12,7 +12,7 @@ import type {
     RouteProfile,
 } from './types.js';
 
-import { allDependents, interpret271, isOneOf } from '../eligibility/interpreter.js';
+import { allMembers, interpret271, isOneOf } from '../eligibility/interpreter.js';
 import { cignaProfile } from './cigna/profile.js';
 import { hcscProfile } from './hcsc/profile.js';
 import { hetsProfile } from './hets/profile.js';
@@ -39,10 +39,7 @@ class RouteInterpreter<View, FindingCode extends string> {
         this.#checkSources();
         this.#checkReceivers();
 
-        const persons = this.#entry.response.subscribers.flatMap(subscriber => [
-            subscriber,
-            ...allDependents(subscriber),
-        ]);
+        const persons = allMembers(this.#entry.response.subscribers);
         const members = eligibility.members.map((member, index) => {
             const person = persons[index];
 
