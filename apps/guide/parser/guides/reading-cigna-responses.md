@@ -13,19 +13,6 @@ Healthcare customers. The profile does the following:
 - Reads each member's plan network, provider participation, care management
   level, attribution, HRA balances, and partner arrangements.
 
-## Before you begin
-
-Make sure that you have the following:
-
-- A 271 response to a 270 request that you sent to Cigna, either directly or
-  through a clearinghouse.
-- The `@ediocracy/parser` package.
-
-To have the library pick the profile from the `2100A` payer ID in the
-response, use `interpretRoute(entry)` instead of passing `cignaProfile`.
-For more information, see
-[Apply the payer's rules](/parser/guides/reading-271s#apply-the-payers-rules).
-
 ## Read a response
 
 The following example reads a file of 271 responses and prints the Cigna
@@ -33,18 +20,10 @@ results for each member:
 
 <<< @/parser/snippets/reading-cigna-responses.ts#example
 
-For each item that `read271s` returns,
-[`interpretRoute(entry, profile)`](/parser/api/271/routes/functions/interpretRoute)
-returns a [`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
-object. The object has the following fields:
-
-- `eligibility`: the unchanged result of `interpret271` for the response.
-- `errors`: each error that the payer reported, in the same order as
-  `eligibility.requestErrors`. When the companion guide lists an error, its
-  entry includes the Cigna `condition` and `description`.
-- `findings`: the problems that the profile found in the response.
-- `members`: one [`CignaView`](/parser/api/271/routes/type-aliases/CignaView)
-  object for each member, in the same order as `eligibility.members`.
+`interpretRoute(entry, cignaProfile)` returns the fields that
+[Route results](/parser/guides/reading-271s#route-results) describes. Its
+`members` field contains one
+[`CignaView`](/parser/api/271/routes/type-aliases/CignaView) object for each member.
 
 ## Payer checks {#payer-checks}
 

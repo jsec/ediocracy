@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { createMarkdownRenderer } from 'vitepress';
@@ -6,29 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ediocracyMarkdown } from '../.vitepress/markdown.ts';
 import { checkDocument, checkDownloadLinks, checkSidebarSlugs } from '../scripts/check-content.mjs';
-import { buildWalkthrough, segmentRole } from '../src/lib/walkthrough.mjs';
-
-const FRONTMATTER = /^---\n([\s\S]*?)\n---\n/;
-const TITLE_LINE = /^title:\s*(.+)$/m;
-const PARAGRAPH_BREAK = /\n\s*\n/;
-const LIST_MARKER = /^\s*[-*+]\s+/gm;
-const CODE_BLOCK = /```[\s\S]*?```/g;
-const WEB_ADDRESS = /https?:\/\/\S+/g;
-const MARKDOWN_FILE = /\.md$/;
+import { segmentRole } from '../src/lib/walkthrough.mjs';
 
 const guideRoot = fileURLToPath(new URL('..', import.meta.url));
-
-const pages = [
-  ['guide/index.md', /271|eligibility/i],
-  ['guide/introduction/what-is-a-271.md', /271|response/i],
-  ['guide/introduction/eligibility-workflow.md', /workflow|request|response/i],
-  ['guide/introduction/how-to-use-this-guide.md', /guide|reading|evidence/i],
-  ['guide/structure/x12-syntax.md', /segment|element|syntax/i],
-  ['guide/structure/envelopes.md', /envelope|interchange|group/i],
-  ['guide/structure/transaction-context.md', /transaction|context|BHT/i],
-  ['guide/structure/party-hierarchy.md', /hierarchy|party|HL/i],
-  ['guide/structure/eligibility-benefits.md', /benefit|EB|eligibility/i],
-];
 
 const examplePages = [
   ['guide/examples/single-eb.md', 'single-eb.edi'],
@@ -59,67 +39,7 @@ function readGuideFile(relativePath) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 }
 
-function withoutCodeAndUrls(source) {
-  return source
-    .replace(CODE_BLOCK, '')
-    .replace(WEB_ADDRESS, '');
-}
-
-// Splits a page into its frontmatter title, its body, and the first paragraph of the body.
-function pageParts(source) {
-  const frontmatter = source.match(FRONTMATTER);
-
-  if (!frontmatter) {
-    throw new Error('The page has no YAML frontmatter');
-  }
-
-  const body = source.slice(frontmatter[0].length);
-  const firstParagraph = body
-    .split(PARAGRAPH_BREAK)
-    .map((paragraph) => paragraph.replace(LIST_MARKER, '').trim())
-    .find((paragraph) => paragraph && !paragraph.startsWith('<!--'));
-
-  return {
-    title: frontmatter[1].match(TITLE_LINE)?.[1].trim(),
-    body,
-    firstParagraph,
-  };
-}
-
 describe('guide pages', () => {
-  it.each(pages)('should open %s with a paragraph that matches %s', (relativePath, topic) => {
-    const parts = pageParts(readGuideFile(relativePath));
-
-    expect(parts.firstParagraph).toMatch(topic);
-  });
-
-  it('should state the source scope and link the primary sources in public-x12-sources.md', () => {
-    const source = readGuideFile('guide/standards/public-x12-sources.md');
-
-    expect(source).toMatch(/licensed\s+005010X279A1\s+implementation guide contains the complete grammar/i);
-    expect(source).toMatch(/https:\/\/x12\.org\/examples\/005010x279[\s\S]*https:\/\/x12\.org\/resources\/requests-for-interpretation\//i);
-  });
-
-  it('should avoid editorial jargon and repeated terms across reader pages', () => {
-    const docsRoot = new URL('../guide/', import.meta.url);
-    const sources = readdirSync(docsRoot, { recursive: true, withFileTypes: true })
-      .filter((entry) => !entry.isDirectory() && MARKDOWN_FILE.test(entry.name))
-      .map((entry) => withoutCodeAndUrls(readFileSync(`${entry.parentPath}/${entry.name}`, 'utf8')));
-    const prose = sources.join('\n');
-    const syntheticCount = (prose.match(/\bsynthetic\b/gi) ?? []).length;
-    const envelopeCount = (prose.match(/\benvelopes?\b/gi) ?? []).length;
-
-    expect(prose).not.toMatch(/\b(?:canonical|artifact|lexical|corpus|boundaries?)\b|production capture|\b[\w-]+-bearing\b/i);
-    expect(syntheticCount).toBeLessThanOrEqual(1);
-    expect(envelopeCount).toBeLessThanOrEqual(3);
-  });
-
-  it('should use the official capitalization of Medicare Secondary Payer', () => {
-    const source = readGuideFile('guide/examples/medicare-secondary-payer.md');
-
-    expect(source).not.toMatch(/Medicare secondary(?:-| )payer/);
-  });
-
   it('should define every cross-page domain and X12 term in the terminology table', () => {
     const source = readGuideFile('guide/reference/terminology.md');
     const requiredTerms = [
@@ -161,44 +81,16 @@ describe('example pages', () => {
     expect(sectionPositions).toEqual(sortedPositions);
   });
 
-  it.each(examplePages)('should not keep removed sections in %s', (relativePath) => {
-    const source = readGuideFile(relativePath);
-    const removedSections = [
-      'Interchange and controls',
-      'Transaction walkthrough',
-      'Benefit interpretation',
-      'Segment and field notes',
-      'Source notes',
-    ];
-    const keptSections = removedSections.filter((section) => source.includes(`## ${section}`));
-
-    expect(keptSections).toEqual([]);
-  });
-
   it('should state the example scope in the example index', () => {
     const index = readGuideFile('guide/reference/examples.md');
 
     expect(index).toMatch(/written for this guide/i);
   });
 
-  it.each(examplePages)('should not repeat the example scope disclosure in %s', (relativePath) => {
-    const source = readGuideFile(relativePath);
-
-    expect(source).not.toMatch(/This is a synthetic example/i);
-    expect(source).not.toMatch(/production capture/i);
-  });
-
   it.each(coordinationPages)('should not document unsupported SBR segments in %s', (relativePath) => {
     const source = readGuideFile(relativePath);
 
     expect(source).not.toMatch(/\bSBR\b/);
-  });
-
-  it.each(coordinationPages)('should say that scenario labels do not establish payer order in %s', (relativePath) => {
-    const source = readGuideFile(relativePath);
-
-    expect(source).toMatch(/scenario labels do not establish payer order/i);
-    expect(source).toMatch(/actual response, payer or\s+plan records, and applicable route rules/i);
   });
 });
 

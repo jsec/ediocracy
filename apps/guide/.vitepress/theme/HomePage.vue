@@ -37,7 +37,7 @@ const PARSER_ENTRIES = [
           <a class="edi-button" href="/parser/">Use the parser</a>
         </div>
       </div>
-      <CodePanel file="quick-start.ts" install="pnpm add @ediocracy/parser" output="JORDAN REED: 1 benefits" output-label="$">
+      <CodePanel file="quick-start.ts" install="pnpm add @ediocracy/parser" output="JORDAN REED, benefits: 1" output-label="$">
         <slot />
       </CodePanel>
     </section>

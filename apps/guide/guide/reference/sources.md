@@ -26,6 +26,3 @@ situational requirements.
 | [CMS-ELIGIBILITY](https://www.cms.gov/priorities/key-initiatives/burden-reduction/administrative-simplification/transactions/health-plan-eligibility-benefit-inquiry-response) | Describes the HIPAA 270/271 transaction at the program level. |
 | [CMS-MSP](https://www.cms.gov/medicare/coordination-benefits-recovery/overview/secondary-payer) | Describes Medicare Secondary Payer (MSP) and coordination concepts at the program level. |
 | [CMS-MA](https://www.cms.gov/medicare/enrollment-renewal/health-plans) | Describes Medicare Advantage context at the program level. |
-
-Field names in the [segment and field index](/guide/reference/segments) are
-short descriptions written for this guide.

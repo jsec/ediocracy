@@ -39,8 +39,6 @@ The single-benefit example uses a short statement:
   ]"
 />
 
-That line provides one statement in its surrounding subscriber context.
-
 ## LS and LE example
 
 ::: tip Guide-dependent
@@ -155,9 +153,3 @@ describes another 271 use of `MSG`.
     ['MSG01', 'contains the text. Its meaning comes from the eligibility or benefit loop that contains it.'],
   ]"
 />
-
-## Interpret the whole context
-
-Read an `EB` with its `HL`, `NM1`, dates, identifiers, limits, and explanatory
-text. Payer instructions can further restrict the values and qualifiers.
-{.edi-pull}

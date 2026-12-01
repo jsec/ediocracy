@@ -29,19 +29,6 @@ The profile doesn't cover Blue Cross and Blue Shield of New Mexico, the fifth
 HCSC plan. The library has no New Mexico companion guide to follow.
 :::
 
-## Before you begin
-
-Make sure that you have the following:
-
-- A 271 response to a 270 request that you sent to one of the four plans,
-  either directly or through a clearinghouse.
-- The `@ediocracy/parser` package.
-
-To have the library pick the profile from the `2100A` payer ID in the
-response, use `interpretRoute(entry)` instead of passing `hcscProfile`.
-For more information, see
-[Apply the payer's rules](/parser/guides/reading-271s#apply-the-payers-rules).
-
 ## Read a response
 
 The following example reads a file of 271 responses and prints the HCSC
@@ -49,18 +36,10 @@ results for each member:
 
 <<< @/parser/snippets/reading-hcsc-responses.ts#example
 
-For each item that `read271s` returns,
-[`interpretRoute(entry, profile)`](/parser/api/271/routes/functions/interpretRoute)
-returns a [`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
-object. The object has the following fields:
-
-- `eligibility`: the unchanged result of `interpret271` for the response.
-- `errors`: each error that the payer reported, in the same order as
-  `eligibility.requestErrors`. When the companion guides list an error, its
-  entry includes the HCSC `condition` and `description`.
-- `findings`: the problems that the profile found in the response.
-- `members`: one [`HcscView`](/parser/api/271/routes/type-aliases/HcscView)
-  object for each member, in the same order as `eligibility.members`.
+`interpretRoute(entry, hcscProfile)` returns the fields that
+[Route results](/parser/guides/reading-271s#route-results) describes. Its
+`members` field contains one
+[`HcscView`](/parser/api/271/routes/type-aliases/HcscView) object for each member.
 
 ## Payer checks {#payer-checks}
 
@@ -156,7 +135,6 @@ The profile reports the following codes:
 
 The profile has the following limitations:
 
-- It doesn't cover Blue Cross and Blue Shield of New Mexico.
 - It accepts only two Stedi payer IDs, `G84980` and `G00621`. For a response
   that contains another clearinghouse ID for one of the plans,
   `interpretRoute(entry)` returns `route` set to `undefined`.

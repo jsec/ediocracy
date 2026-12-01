@@ -37,6 +37,5 @@ the `offset` where it starts in the text. It has the following methods:
   empty element, and `undefined` for a position after the last element.
 - `repetitions(position)` splits one element on the interchange's
   repetition separator.
-
-The reader doesn't split composite elements. To get the components, split
-the result of the `element` method on `interchange.delimiters.component`.
+- `components(position)` splits one element on the interchange's component
+  separator.

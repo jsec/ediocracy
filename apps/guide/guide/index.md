@@ -18,13 +18,10 @@ file and follow it through the guide.
 ## What the sources cover
 
 Public sources support the structural and profile details cited on each page.
-For complete grammar and situational rules, use the licensed 005010X279A1
-implementation guide. Clearinghouse and payer instructions apply to the route
-named in their documentation.
+Clearinghouse and payer instructions apply to the route named in their
+documentation.
 
-## Choose a reading path
+## Look something up
 
-- **New to X12:** Read the introductory pages first, then continue through
-  message structure and benefit interpretation.
-- **Looking something up:** Open a structure page for a segment family, then
-  use its linked public source and the single-benefit example for context.
+Open a structure page for a segment family, then use its linked public source
+and the single-benefit example for context.

@@ -51,7 +51,3 @@ NM1*IL*1*REED*JORDAN~
   there.
 
 For field details, see the [NM1 fields](/guide/reference/segments#nm1).
-
-The sequence shows one hierarchy. Read `HL` and `NM1` together with the
-transaction profile and companion guide to determine which relationships and
-identity rules apply to your route.

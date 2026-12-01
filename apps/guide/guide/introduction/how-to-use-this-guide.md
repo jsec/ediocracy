@@ -4,8 +4,7 @@ description: Choose a reading path and learn which source types this X12 271 gui
 ---
 
 This guide explains a 271 through concepts, short excerpts, and complete
-example files. Each page links to the public material behind its claims. The
-licensed implementation guide supplies the complete standard.
+example files. Each page links to the public material behind its claims.
 
 ## Read the guide in order
 
@@ -24,16 +23,11 @@ context.
 The [single-benefit example file](/examples/single-eb.edi) uses invented values.
 The [X12 public examples](https://x12.org/examples/005010x279) provide public
 orientation, and the [segment reference](/guide/reference/segments) lists the
-fields used in this guide. Use the licensed X279A1 implementation guide when you need
-the full transaction rules.
+fields used in this guide.
 
 ## Source types
 
-The guide keeps three evidence types separate:
-
-- Public X12 material supports named examples and published interpretations.
-- CMS material describes Medicare program-level context.
-- The licensed X279A1 implementation guide defines the standard rules.
-
-Payers and clearinghouses add their own rules for each connection. For more information, see
+For the sources the guide uses and what each one covers, see
+[Public X12 sources](/guide/standards/public-x12-sources). Payers and
+clearinghouses add their own rules for each connection. For more information, see
 [Clearinghouses and companion guides](/guide/standards/clearinghouses-and-companion-guides).

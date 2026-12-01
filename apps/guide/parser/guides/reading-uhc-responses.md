@@ -12,20 +12,6 @@ Guide, version 9.0 (February 2025). It does the following:
 - Reads each member's coverage dates, other payers, and variable copays from
   the benefit rows.
 
-## Before you begin
-
-Make sure that you have the following:
-
-- A 271 response to a 270 request that you sent to UnitedHealthcare, directly
-  or through a clearinghouse such as Optum or Stedi.
-- The `@ediocracy/parser` package.
-
-To have the library pick the profile from the `2100A` payer ID in the
-response, use `interpretRoute(entry)` instead of passing `uhcProfile`.
-For more information, see
-[Apply the payer's rules](/parser/guides/reading-271s#apply-the-payers-rules).
-When you pass `uhcProfile` yourself, the profile doesn't check the payer ID.
-
 ## Read a response
 
 The following example reads a file of 271 responses and prints the
@@ -33,18 +19,12 @@ UnitedHealthcare results for each member:
 
 <<< @/parser/snippets/reading-uhc-responses.ts#example
 
-For each item that `read271s` returns,
-[`interpretRoute(entry, profile)`](/parser/api/271/routes/functions/interpretRoute)
-returns a [`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
-object. The object has the following fields:
+`interpretRoute(entry, uhcProfile)` returns the fields that
+[Route results](/parser/guides/reading-271s#route-results) describes. Its
+`members` field contains one
+[`UhcView`](/parser/api/271/routes/type-aliases/UhcView) object for each member.
 
-- `eligibility`: the unchanged result of `interpret271` for the response.
-- `errors`: each error that the payer reported, in the same order as
-  `eligibility.requestErrors`. When the companion guide lists an error, its
-  entry includes the UnitedHealthcare `condition` and `description`.
-- `findings`: the problems that the profile found in the response.
-- `members`: one [`UhcView`](/parser/api/271/routes/type-aliases/UhcView) object for
-  each member, in the same order as `eligibility.members`.
+When you pass `uhcProfile` yourself, the profile doesn't check the payer ID.
 
 ## Checks that the profile doesn't make
 

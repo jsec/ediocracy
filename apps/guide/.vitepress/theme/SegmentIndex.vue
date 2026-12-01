@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-import { ROLE_LABELS, SEGMENT_DEFINITIONS, SEGMENT_INDEX, SEGMENT_ROLES, segmentRole } from '../../src/lib/walkthrough.mjs';
+import { ROLE_LABELS, SEGMENT_DEFINITIONS, SEGMENT_ROLES, segmentRole } from '../../src/lib/walkthrough.mjs';
 
 const ROLE_FILTERS = [['all', 'All'], ...Object.entries(ROLE_LABELS)];
 
 const roleFilter = ref('all');
 const openSegment = ref<string>();
 
-const rows = computed(() => Object.entries(SEGMENT_INDEX)
+const rows = computed(() => Object.entries(SEGMENT_DEFINITIONS)
   .filter(([name]) => roleFilter.value === 'all' || SEGMENT_ROLES[name] === roleFilter.value)
-  .map(([name, entry]) => ({
+  .map(([name, definition]) => ({
     name,
     role: SEGMENT_ROLES[name],
-    definition: SEGMENT_DEFINITIONS[name],
-    entry,
+    definition,
   })));
 
 function textParts(text: string) {
@@ -82,13 +81,13 @@ onUnmounted(() => {
             <span class="edi-index-name">{{ row.name }}</span>
             <span class="edi-index-purpose">{{ row.definition.purpose }}</span>
             <span class="edi-index-key">
-              <template v-for="(part, index) in textParts(row.entry.keyFields)" :key="index">
+              <template v-for="(part, index) in textParts(row.definition.keyFields)" :key="index">
                 <code v-if="part.isCode" :class="part.role && `edi-role-${part.role}`">{{ part.text }}</code>
                 <template v-else>{{ part.text }}</template>
               </template>
             </span>
             <span class="edi-index-used">
-              <template v-for="([label, link], index) in row.entry.usedIn" :key="link">
+              <template v-for="([label, link], index) in row.definition.usedIn" :key="link">
                 <template v-if="index > 0">, </template>
                 <a :href="link" @click.stop>{{ label }}</a>
               </template>

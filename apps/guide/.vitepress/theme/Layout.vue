@@ -30,6 +30,7 @@ const crumb = computed(() => {
   }
 
   const section = route.path.split('/')[1];
+  // SAFETY: config.ts sets `sidebar` to an object whose values are arrays of groups, keyed by section.
   const sidebar = theme.value.sidebar as Theme.SidebarMulti;
   const groups = sidebar[`/${section}/`] as Theme.SidebarItem[] | undefined;
   const currentPath = route.path.replace(PAGE_SUFFIX, '');

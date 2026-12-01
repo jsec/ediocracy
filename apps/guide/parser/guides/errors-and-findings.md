@@ -12,10 +12,11 @@ the parser returns the problem as a finding and reads the rest of the text.
 
 The [`readX12`](/parser/api/functions/readX12) function throws an
 [`X12SyntaxError`](/parser/api/classes/X12SyntaxError) error when the text
-has no ISA segment, an envelope has no trailer, or a segment is outside the
-envelope that it belongs to. The error has a `code` property, which contains
-a value from [`SyntaxErrorCode`](/parser/api/type-aliases/SyntaxErrorCode),
-and an `offset` property, which contains the position in the text where the
+doesn't start with a valid ISA segment, an envelope has no trailer, a segment
+has no terminator, or a segment is outside the envelope that it belongs to.
+The error has a `code` property, which contains a value from
+[`SyntaxErrorCode`](/parser/api/type-aliases/SyntaxErrorCode), and an
+`offset` property, which contains the position in the text where the
 parser found the problem.
 
 ## Findings
@@ -33,8 +34,8 @@ The parser returns findings in the following properties:
 - The `Response271.findings` property uses codes from
   [`Response271FindingCode`](/parser/api/271/type-aliases/Response271FindingCode).
   These codes report a segment that the 005010X279A1 guide doesn't allow
-  where it appears, a hierarchy problem in the HL segments, a list of related
-  parties that doesn't end, or an unexpected version.
+  where it appears, a hierarchy problem in the HL segments, an `LS` loop with
+  no matching `LE`, or an unexpected version.
 
 Findings don't stop the parser. For each code, decide whether your
 application accepts the response, logs it, or rejects it.

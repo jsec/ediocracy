@@ -165,7 +165,5 @@ The `readTa1s` function doesn't report findings.
 The library doesn't do the following:
 
 - Read 997 acknowledgments.
-- Match an acknowledgment to its request.
 - Count the `CTX` segments, or apply other rules from the `005010X231A1`
   guide.
-- Give names for codes.

@@ -63,5 +63,4 @@ Control values identify and count containers: `ISA13` pairs with `IEA02`,
 to its header.
 
 The public examples and the [ISA fields](/guide/reference/segments#isa)
-show the syntax used here. X279A1 and partner guides set the transaction and
-route rules.
+show the syntax used here.

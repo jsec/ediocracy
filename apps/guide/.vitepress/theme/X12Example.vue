@@ -75,7 +75,7 @@ async function handleKeydown(event: KeyboardEvent) {
 
   await nextTick();
 
-  if (list.value?.contains(event.target as Node)) {
+  if (event.target instanceof Node && list.value?.contains(event.target)) {
     focusSelectedRow();
   }
 }
@@ -122,7 +122,7 @@ async function handleKeydown(event: KeyboardEvent) {
 
     <Transition name="edi-drawer">
       <aside v-if="isDrawerOpen" class="edi-drawer" :class="segment.role && `edi-role-${segment.role}`" :aria-label="`${segment.name} segment`">
-        <div class="edi-drawer-bar">
+        <div class="edi-panel-bar edi-drawer-bar">
           <span>Segment {{ selectedSegment + 1 }} of {{ segments.length }}</span>
           <div>
             <button type="button" class="edi-button-small" @click="selectSegment(selectedSegment - 1)">← Prev</button>

@@ -28,10 +28,6 @@ The route can produce outcomes at several layers:
 - A 271 is the application response that can contain benefit information or a
   request-level `AAA` error.
 
-Handle each outcome at its own layer. A 999 reports validation results. A 271
-reports the eligibility response, including request-level `AAA` errors when
-applicable.
-
 ### TA1 and 999 fixture excerpts
 
 Parser fixture `GX12-018` contains a TA1 directly inside its interchange:

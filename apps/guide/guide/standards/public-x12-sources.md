@@ -22,12 +22,9 @@ rules and code choices.
 
 ## Which source answers which question
 
-Each source answers a different kind of question:
-
 - The local example files show the segments discussed in this guide.
 - Public X12 examples and RFIs explain specific published cases.
 - A payer or clearinghouse guide gives instructions for its connection.
 - X279A1 defines the transaction requirements.
 
 An example can clarify a rule, but it cannot demonstrate every valid 271.
-A companion guide adds local instructions to the base transaction.

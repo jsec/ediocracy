@@ -187,6 +187,7 @@ body {
 .VPDocAsideOutline .outline-title,
 .vp-doc th,
 .vp-doc .edi-note .edi-note-label,
+.vp-doc .edi-inspector-interchange,
 .edi-index-header,
 .edi-index-header:hover {
   font-family: var(--edi-mono);
@@ -399,14 +400,12 @@ body {
 }
 
 .vp-doc a {
-  color: var(--edi-accent);
   font-weight: inherit;
   text-decoration: none;
   transition: var(--edi-transition);
 }
 
 .vp-doc a:hover {
-  color: var(--edi-accent-hover);
   text-decoration: underline;
 }
 
@@ -466,7 +465,6 @@ body {
 }
 
 .vp-doc th {
-  background: var(--edi-bg-soft);
   font-weight: 400;
 }
 
@@ -754,10 +752,6 @@ body {
 .vp-doc .edi-inspector-interchange {
   margin: 8px 0 4px;
   padding: 0 16px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--edi-text-4);
 }
 
 .edi-inspector-row {
@@ -767,7 +761,6 @@ body {
   align-items: center;
   width: 100%;
   padding: 7px 16px;
-  font-family: var(--edi-mono);
   text-align: left;
   transition: var(--edi-transition);
 }
@@ -838,15 +831,8 @@ body {
 }
 
 .edi-drawer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--edi-divider);
   padding: 12px 20px;
-  font-family: var(--edi-mono);
-  font-size: 12px;
-  color: var(--edi-text-4);
 }
 
 .edi-drawer-bar > div {
@@ -1211,7 +1197,6 @@ body {
   gap: 12px;
   border-top: 1px solid var(--edi-divider);
   padding: 12px 16px;
-  background: var(--edi-bg-soft);
   font-family: var(--edi-mono);
   font-size: 13px;
   color: var(--edi-text-5);
@@ -1454,7 +1439,6 @@ body {
 }
 
 .edi-anatomy-intro code {
-  font-family: var(--edi-mono);
   color: var(--edi-text-1);
 }
 
@@ -1462,8 +1446,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  padding: 0;
-  list-style: none;
 }
 
 .edi-legend li {
@@ -1634,8 +1616,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0;
-  list-style: none;
   line-height: 1.4;
 }
 

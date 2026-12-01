@@ -17,19 +17,6 @@ Humana's HIPAA companion guide page links to version 2.0, but this version is
 from June 2018. Humana hasn't confirmed that it's still current.
 :::
 
-## Before you begin
-
-Make sure that you have the following:
-
-- A 271 response to a 270 request that you sent to Humana, either directly or
-  through a clearinghouse.
-- The `@ediocracy/parser` package.
-
-To have the library pick the profile from the `2100A` payer ID in the
-response, use `interpretRoute(entry)` instead of passing `humanaProfile`.
-For more information, see
-[Apply the payer's rules](/parser/guides/reading-271s#apply-the-payers-rules).
-
 ## Read a response
 
 The following example reads a file of 271 responses and prints the Humana
@@ -37,18 +24,10 @@ results for each member:
 
 <<< @/parser/snippets/reading-humana-responses.ts#example
 
-For each item that `read271s` returns,
-[`interpretRoute(entry, profile)`](/parser/api/271/routes/functions/interpretRoute)
-returns a [`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
-object. The object has the following fields:
-
-- `eligibility`: the unchanged result of `interpret271` for the response.
-- `errors`: each error that the payer reported, in the same order as
-  `eligibility.requestErrors`. When the companion guide lists an error, its
-  entry includes the Humana `condition` and `description`.
-- `findings`: the problems that the profile found in the response.
-- `members`: one [`HumanaView`](/parser/api/271/routes/type-aliases/HumanaView)
-  object for each member, in the same order as `eligibility.members`.
+`interpretRoute(entry, humanaProfile)` returns the fields that
+[Route results](/parser/guides/reading-271s#route-results) describes. Its
+`members` field contains one
+[`HumanaView`](/parser/api/271/routes/type-aliases/HumanaView) object for each member.
 
 ## Payer and receiver checks
 

@@ -25,6 +25,4 @@ compare the coordination contexts. Finish with
 see where one `ISA`/`IEA` interchange ends and the next begins.
 
 All names, identifiers, dates, plan descriptions, and control numbers in these
-files were written for this guide. No payer sent these messages. Validate your
-implementation against the licensed 005010X279A1 guide and the applicable
-companion guide.
+files were written for this guide. No payer sent these messages.

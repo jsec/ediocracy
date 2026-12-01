@@ -16,8 +16,7 @@ inquiry reaches the responding organization.
 
 A payer administers or pays for coverage. A clearinghouse can transport,
 validate, translate, or route transactions between a sender and payer.
-Companion guides add local trading-partner instructions. The licensed
-implementation guide defines the full transaction requirements. Public
+Companion guides add local trading-partner instructions. Public
 examples and cross-references, such as [X12's 005010 X279 examples](https://x12.org/examples/005010x279),
 help explain the format.
 
@@ -32,14 +31,3 @@ validation problem with `AAA`.
 An `EB` segment reports a qualified statement. Its meaning depends on the
 person, service, coverage, and time information around it, so read it with the
 surrounding hierarchy and related segments.
-
-## Outcomes outside the 271
-
-Transport failures, a TA1 interchange acknowledgment, and a 999 functional
-acknowledgment are separate outcomes. They describe delivery or structural
-processing. A 271 contains the eligibility and benefit response. A payer or
-clearinghouse can also apply route-specific rules documented in its companion
-guide.
-
-X279A1 defines the complete transaction. Payer and clearinghouse documents add
-instructions for a named connection.

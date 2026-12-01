@@ -22,7 +22,7 @@ Save a 271 response as `response.x12`, or download the
 [single benefit example](/examples/single-eb.edi) and rename it. Then run the
 following code:
 
-<CodePanel file="quick-start.ts" output="JORDAN REED: 1 benefits" highlights-steps>
+<CodePanel file="quick-start.ts" output="JORDAN REED, benefits: 1" highlights-steps>
 
 <<< @/parser/snippets/quick-start.ts#example
 

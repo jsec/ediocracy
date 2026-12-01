@@ -16,5 +16,4 @@ segment.
 ## Sources
 
 - [X12-EXAMPLES-005010X279](https://x12.org/examples/005010x279) supports the public 271 interchange and transaction pattern.
-- The segment reference has field tables for [`EB`](/guide/reference/segments#eb), [`HL`](/guide/reference/segments#hl), and [`NM1`](/guide/reference/segments#nm1).
-- The segment reference has a field table for [`BHT`](/guide/reference/segments#bht).
+- The segment reference has field tables for [`BHT`](/guide/reference/segments#bht), [`EB`](/guide/reference/segments#eb), [`HL`](/guide/reference/segments#hl), and [`NM1`](/guide/reference/segments#nm1).

@@ -13,7 +13,7 @@ const API_GROUP_NAMES: Record<string, string> = {
   '@ediocracy/parser': 'X12 envelopes',
   '@ediocracy/parser/271': '271 responses',
   '@ediocracy/parser/271/routes': 'Route profiles',
-  '@ediocracy/parser/acknowledgements': 'Acknowledgements',
+  '@ediocracy/parser/acknowledgements': 'Acknowledgments',
 };
 const API_SUBHEADINGS: [string, string[]][] = [
   ['Functions', ['Functions']],
@@ -27,10 +27,8 @@ export default defineConfig({
   description:
     'A source-backed introduction to X12 271 eligibility responses for readers who understand the insurance eligibility check process but do not know the X12 data format.',
   outDir: 'dist',
-  srcExclude: ['README.md', 'tests/**', 'scripts/**', 'src/**'],
   appearance: 'dark',
   markdown: {
-    theme: { light: 'github-light', dark: 'github-dark' },
     lineNumbers: true,
     config: ediocracyMarkdown,
   },
@@ -59,26 +57,11 @@ export default defineConfig({
           items: [
             { text: 'Read 271 responses', link: '/parser/guides/reading-271s' },
             { text: 'Read CMS HETS responses', link: '/parser/guides/reading-hets-responses' },
-            {
-                text: 'Read UnitedHealthcare responses',
-                link: '/parser/guides/reading-uhc-responses',
-            },
-            {
-                text: 'Read Humana responses',
-                link: '/parser/guides/reading-humana-responses',
-            },
-            {
-                text: 'Read Cigna responses',
-                link: '/parser/guides/reading-cigna-responses',
-            },
-            {
-                text: 'Read HCSC responses',
-                link: '/parser/guides/reading-hcsc-responses',
-            },
-            {
-                text: 'Read 999 and TA1 acknowledgments',
-                link: '/parser/guides/reading-acknowledgments',
-            },
+            { text: 'Read UnitedHealthcare responses', link: '/parser/guides/reading-uhc-responses' },
+            { text: 'Read Humana responses', link: '/parser/guides/reading-humana-responses' },
+            { text: 'Read Cigna responses', link: '/parser/guides/reading-cigna-responses' },
+            { text: 'Read HCSC responses', link: '/parser/guides/reading-hcsc-responses' },
+            { text: 'Read 999 and TA1 acknowledgments', link: '/parser/guides/reading-acknowledgments' },
             { text: 'Read X12 envelopes', link: '/parser/guides/low-level-reader' },
             { text: 'Errors and findings', link: '/parser/guides/errors-and-findings' },
           ],
@@ -95,7 +78,6 @@ export default defineConfig({
         })),
       ],
     },
-    outline: { label: 'On this page' },
     search: {
       provider: 'local',
       options: { _render: renderForSearch },

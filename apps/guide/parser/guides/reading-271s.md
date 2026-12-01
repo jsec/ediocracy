@@ -93,3 +93,18 @@ four payer IDs in the table.
 The following example prints a different field for each route:
 
 <<< @/parser/snippets/applying-payer-rules.ts#example
+
+### Route results {#route-results}
+
+Each profile's result is a
+[`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
+object, whether `interpretRoute(entry)` picks the profile or you pass it as
+`interpretRoute(entry, profile)`. The object has the following fields:
+
+- `eligibility`: the unchanged result of `interpret271` for the response.
+- `errors`: each error that the payer reported, in the same order as
+  `eligibility.requestErrors`. When the payer's companion guide lists an
+  error, its entry includes the payer's `condition` and `description`.
+- `findings`: the problems that the profile found in the response.
+- `members`: one view object for each member, in the same order as
+  `eligibility.members`. Each payer page describes its view.

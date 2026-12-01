@@ -11,18 +11,6 @@ HETS 270/271 Companion Guide, version 15-1 (May 2026). It does the following:
 - Gives each error that the companion guide lists its HETS meaning.
 - Sorts each member's benefit rows into Medicare lists.
 
-## Before you begin
-
-Make sure that you have the following:
-
-- A 271 response to a 270 request that you sent to HETS.
-- The `@ediocracy/parser` package.
-
-To have the library pick the profile from the `2100A` payer ID in the
-response, use `interpretRoute(entry)` instead of passing `hetsProfile`.
-For more information, see
-[Apply the payer's rules](/parser/guides/reading-271s#apply-the-payers-rules).
-
 ## Read a response
 
 The following example reads a file of 271 responses and prints the Medicare
@@ -30,18 +18,10 @@ results for each member:
 
 <<< @/parser/snippets/reading-hets-responses.ts#example
 
-For each item that `read271s` returns,
-[`interpretRoute(entry, profile)`](/parser/api/271/routes/functions/interpretRoute)
-returns a [`RouteEligibility`](/parser/api/271/routes/type-aliases/RouteEligibility)
-object. The object has the following fields:
-
-- `eligibility`: the unchanged result of `interpret271` for the response.
-- `errors`: each error that the payer reported, in the same order as
-  `eligibility.requestErrors`. When the companion guide lists an error, its
-  entry includes the HETS `condition` and `description`.
-- `findings`: the problems that the profile found in the response.
-- `members`: one [`MedicareView`](/parser/api/271/routes/type-aliases/MedicareView)
-  object for each member, in the same order as `eligibility.members`.
+`interpretRoute(entry, hetsProfile)` returns the fields that
+[Route results](/parser/guides/reading-271s#route-results) describes. Its
+`members` field contains one
+[`MedicareView`](/parser/api/271/routes/type-aliases/MedicareView) object for each member.
 
 ## Findings
 

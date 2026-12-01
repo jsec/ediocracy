@@ -1,17 +1,18 @@
 import { readX12 } from '@ediocracy/parser';
 
-/** @typedef {{ purpose: string, fields: Array<[string, string]> }} SegmentDefinition */
+/** @typedef {{ purpose: string, keyFields: string, fields: Array<[string, string]>, usedIn: Array<[string, string]> }} SegmentDefinition */
 /** @typedef {{ position: string, rawValue: string, displayValue: string, name: string, explanation: string }} WalkthroughField */
 
 /**
- * Shared field definitions for the segments explained in this guide. The
- * segment reference page renders them as field tables. X279A1 remains the
- * source for the complete transaction grammar and situational requirements.
+ * The segments this guide explains, in the order of the segment index on the
+ * reference page. `keyFields` uses backticks for inline code. `usedIn` lists
+ * the pages that use the segment as [label, link].
  */
 /** @type {Readonly<Record<string, SegmentDefinition>>} */
-export const SEGMENT_DEFINITIONS = Object.freeze({
+export const SEGMENT_DEFINITIONS = {
   ISA: {
     purpose: 'Opens an interchange and establishes its fixed control and delimiter positions.',
+    keyFields: '`ISA13` interchange control, fixed separator positions.',
     fields: [
       ['Authorization type', 'Identifies the format of the authorization information.'],
       ['Authorization value', 'Contains the authorization value. This example leaves the fixed-width value blank.'],
@@ -30,9 +31,20 @@ export const SEGMENT_DEFINITIONS = Object.freeze({
       ['Test or production', 'Indicates whether the interchange is for test, production, or information data.'],
       ['Component separator', 'Separates component values within a composite element.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
+  },
+  IEA: {
+    purpose: 'Closes an interchange and declares its group count.',
+    keyFields: '`IEA01` group count, `IEA02` control value.',
+    fields: [
+      ['Group count', 'Counts functional groups in this interchange.'],
+      ['Control number', 'Matches ISA13 for this interchange.'],
+    ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
   },
   GS: {
     purpose: 'Opens a functional group inside the interchange.',
+    keyFields: '`GS06` group control value, functional-group identity.',
     fields: [
       ['Group type', 'Identifies a group of application-related transaction sets.'],
       ['Sender code', 'Identifies the party sending the transmission.'],
@@ -43,17 +55,39 @@ export const SEGMENT_DEFINITIONS = Object.freeze({
       ['Agency', 'Identifies the agency responsible for the implementation convention.'],
       ['Version', 'Identifies the implementation convention that the group uses.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare secondary', '/guide/examples/medicare-secondary-payer']],
+  },
+  GE: {
+    purpose: 'Closes a functional group and declares its transaction count.',
+    keyFields: '`GE01` transaction count, `GE02` matching control value.',
+    fields: [
+      ['Transaction set count', 'Counts transaction sets in this functional group.'],
+      ['Group control number', 'Matches GS06 for this functional group.'],
+    ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
   },
   ST: {
     purpose: 'Opens a transaction set inside the functional group.',
+    keyFields: '`ST01=271`, `ST02` transaction control, `ST03=005010X279A1`.',
     fields: [
       ['Transaction set type', 'Identifies this response as transaction set 271.'],
       ['Control number', 'Identifies this transaction and must match SE02.'],
       ['Guide version', 'Identifies the implementation convention that the transaction uses.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
+  },
+  SE: {
+    purpose: 'Closes a transaction set and declares its segment count.',
+    keyFields: '`SE01` count from `ST` through `SE`, `SE02` matching control.',
+    fields: [
+      ['Segment count', 'Counts segments from ST through SE.'],
+      ['Control number', 'Matches ST02 for this transaction.'],
+    ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
   },
   BHT: {
     purpose: 'Supplies beginning-of-hierarchical-transaction context.',
+    keyFields: 'Transaction purpose, reference, date, and time values.',
     fields: [
       ['Hierarchy structure', 'Identifies the hierarchical structure that the transaction uses.'],
       ['Purpose', 'States the purpose of this transaction set.'],
@@ -61,18 +95,33 @@ export const SEGMENT_DEFINITIONS = Object.freeze({
       ['Date', 'Records the date the transaction was created in the business application.'],
       ['Time', 'Records the time the transaction was created in the business application.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare secondary', '/guide/examples/medicare-secondary-payer']],
+  },
+  TRN: {
+    purpose: 'Returns a trace number sent in the 270 so that you can match the response to its request.',
+    keyFields: '`TRN01=2` referenced trace, `TRN02` trace number, `TRN03` originating company.',
+    fields: [
+      ['Trace type', 'Identifies the type of trace number.'],
+      ['Trace number', 'Supplies the trace number.'],
+      ['Company that assigned the trace', 'Identifies the company that assigned the trace number.'],
+      ['Additional company ID', 'Supplies an additional identifier for the originating company.'],
+    ],
+    usedIn: [['Not in the examples. See Transaction context', '/guide/structure/transaction-context']],
   },
   HL: {
     purpose: 'Establishes one hierarchical level and its optional parent relationship.',
+    keyFields: '`HL01` level ID, `HL02` parent ID, `HL03` level code, `HL04` child indicator.',
     fields: [
       ['Level ID', 'Identifies this hierarchy level.'],
       ['Parent level ID', 'Identifies the parent level. It is blank at the top level.'],
       ['Level type', 'Identifies the kind of entity represented by this level.'],
       ['Has child levels', 'Indicates whether this level has subordinate levels.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
   },
   NM1: {
     purpose: 'Identifies the party for the current hierarchy level.',
+    keyFields: 'Entity identifier, entity type, name, and example identifier values.',
     fields: [
       ['Party role', 'Identifies the party role that this name loop represents.'],
       ['Person or organization', 'Identifies whether the party is an individual or organization.'],
@@ -84,30 +133,57 @@ export const SEGMENT_DEFINITIONS = Object.freeze({
       ['ID type', 'Identifies the type of identifier in NM109.'],
       ['ID', 'Supplies the party identifier of the type named in NM108.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
   },
-  TRN: {
-    purpose: 'Returns a trace number sent in the 270 so that you can match the response to its request.',
+  EB: {
+    purpose: 'Reports one qualified eligibility or benefit statement in the current subscriber context.',
+    keyFields: '`EB01` status, `EB03` service type, and nearby plan and context values.',
     fields: [
-      ['Trace type', 'Identifies the type of trace number.'],
-      ['Trace number', 'Supplies the trace number.'],
-      ['Company that assigned the trace', 'Identifies the company that assigned the trace number.'],
-      ['Additional company ID', 'Supplies an additional identifier for the originating company.'],
+      ['Benefit status', 'States the eligibility or benefit status that this statement represents.'],
+      ['Coverage level', 'Identifies the coverage level when supplied.'],
+      ['Service type', 'Identifies the service type that this statement covers.'],
+      ['Insurance type', 'Identifies the insurance type when supplied.'],
+      ['Plan description', 'Provides the plan or coverage description used in this response.'],
     ],
+    usedIn: [['Single', '/guide/examples/single-eb'], ['All complete examples', '/guide/reference/examples']],
+  },
+  DTP: {
+    purpose: 'Supplies a date or date period related to the current benefit context.',
+    keyFields: 'Date qualifier, format qualifier, and example date value.',
+    fields: [
+      ['Date type', 'Identifies what the date represents.'],
+      ['Date format', 'Identifies the format of the date value.'],
+      ['Date or range', 'Supplies the date or date period.'],
+    ],
+    usedIn: [['Medicare secondary', '/guide/examples/medicare-secondary-payer'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
+  },
+  MSG: {
+    purpose: 'Contains explanatory text for the surrounding response context.',
+    keyFields: 'Example message text, read with its surrounding `EB` and hierarchy.',
+    fields: [
+      ['Message text', 'Contains the explanatory text in this response.'],
+    ],
+    usedIn: [['Primary and secondary', '/guide/examples/medicare-primary-commercial-secondary'], ['Medicare Advantage', '/guide/examples/medicare-advantage'], ['X12-RFI-2628', 'https://x12.org/resources/requests-for-interpretation/rfi-2628-msg-segment-271']],
   },
   LS: {
     purpose: 'Opens a named loop in the current benefit context.',
+    keyFields: 'Opens loop `2120` in the examples. `LS01` must match `LE01`.',
     fields: [
       ['Loop ID', 'Names the loop that opens here and must match LE01.'],
     ],
+    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
   },
   LE: {
     purpose: 'Closes the named loop opened by LS.',
+    keyFields: '`LE01` closes the loop that `LS01` opened.',
     fields: [
       ['Loop ID', 'Names the loop that closes here and must match LS01.'],
     ],
+    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
   },
   HSD: {
     purpose: 'Supplies a quantity, unit, or period that limits the surrounding benefit.',
+    keyFields: '`HSD01` quantity qualifier, `HSD02` quantity, `HSD05` and `HSD06` period.',
     fields: [
       ['Quantity type', 'Identifies what HSD02 counts.'],
       ['Quantity', 'Supplies the quantity.'],
@@ -118,67 +194,25 @@ export const SEGMENT_DEFINITIONS = Object.freeze({
       ['Delivery pattern', 'Identifies a delivery or calendar pattern.'],
       ['Delivery time', 'Identifies a delivery time pattern.'],
     ],
+    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
   },
   REF: {
     purpose: 'Supplies an identifier whose meaning depends on its qualifier and loop.',
+    keyFields: '`REF01` qualifier, `REF02` identifier.',
     fields: [
       ['ID type', 'Identifies the type of identifier in REF02.'],
       ['ID', 'Supplies the identifier.'],
       ['Description', 'Supplies a description of the identifier when present.'],
     ],
+    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
   },
-  EB: {
-    purpose: 'Reports one qualified eligibility or benefit statement in the current subscriber context.',
-    fields: [
-      ['Benefit status', 'States the eligibility or benefit status that this statement represents.'],
-      ['Coverage level', 'Identifies the coverage level when supplied.'],
-      ['Service type', 'Identifies the service type that this statement covers.'],
-      ['Insurance type', 'Identifies the insurance type when supplied.'],
-      ['Plan description', 'Provides the plan or coverage description used in this response.'],
-    ],
-  },
-  DTP: {
-    purpose: 'Supplies a date or date period related to the current benefit context.',
-    fields: [
-      ['Date type', 'Identifies what the date represents.'],
-      ['Date format', 'Identifies the format of the date value.'],
-      ['Date or range', 'Supplies the date or date period.'],
-    ],
-  },
-  MSG: {
-    purpose: 'Contains explanatory text for the surrounding response context.',
-    fields: [
-      ['Message text', 'Contains the explanatory text in this response.'],
-    ],
-  },
-  SE: {
-    purpose: 'Closes a transaction set and declares its segment count.',
-    fields: [
-      ['Segment count', 'Counts segments from ST through SE.'],
-      ['Control number', 'Matches ST02 for this transaction.'],
-    ],
-  },
-  GE: {
-    purpose: 'Closes a functional group and declares its transaction count.',
-    fields: [
-      ['Transaction set count', 'Counts transaction sets in this functional group.'],
-      ['Group control number', 'Matches GS06 for this functional group.'],
-    ],
-  },
-  IEA: {
-    purpose: 'Closes an interchange and declares its group count.',
-    fields: [
-      ['Group count', 'Counts functional groups in this interchange.'],
-      ['Control number', 'Matches ISA13 for this interchange.'],
-    ],
-  },
-});
+};
 
 /** @typedef {'envelope' | 'context' | 'hierarchy' | 'benefit'} SegmentRole */
 
 /** The theme colors each segment ID by its role. */
 /** @type {Readonly<Record<string, SegmentRole>>} */
-export const SEGMENT_ROLES = Object.freeze({
+export const SEGMENT_ROLES = {
   ISA: 'envelope',
   GS: 'envelope',
   ST: 'envelope',
@@ -196,15 +230,15 @@ export const SEGMENT_ROLES = Object.freeze({
   DTP: 'benefit',
   REF: 'benefit',
   MSG: 'benefit',
-});
+};
 
 /** @type {Readonly<Record<SegmentRole, string>>} */
-export const ROLE_LABELS = Object.freeze({
+export const ROLE_LABELS = {
   envelope: 'Envelope',
   context: 'Transaction context',
   hierarchy: 'Party hierarchy',
   benefit: 'Benefit',
-});
+};
 
 // A segment ID followed by anything but a letter, so `EB01=1` and `NM1` match and `STATUS` does not.
 const SEGMENT_ID = new RegExp(`^(?:${Object.keys(SEGMENT_ROLES).join('|')})(?![A-Za-z])`);
@@ -215,88 +249,6 @@ export function segmentRole(text) {
 
   return match ? SEGMENT_ROLES[match[0]] : undefined;
 }
-
-/** @typedef {{ keyFields: string, usedIn: Array<[string, string]> }} SegmentIndexEntry */
-
-/**
- * The segment index on the reference page. `keyFields` uses backticks for
- * inline code. `usedIn` lists the pages that use the segment as [label, link].
- */
-/** @type {Readonly<Record<string, SegmentIndexEntry>>} */
-export const SEGMENT_INDEX = Object.freeze({
-  ISA: {
-    keyFields: '`ISA13` interchange control, fixed separator positions.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
-  },
-  IEA: {
-    keyFields: '`IEA01` group count, `IEA02` control value.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
-  },
-  GS: {
-    keyFields: '`GS06` group control value, functional-group identity.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare secondary', '/guide/examples/medicare-secondary-payer']],
-  },
-  GE: {
-    keyFields: '`GE01` transaction count, `GE02` matching control value.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
-  },
-  ST: {
-    keyFields: '`ST01=271`, `ST02` transaction control, `ST03=005010X279A1`.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
-  },
-  SE: {
-    keyFields: '`SE01` count from `ST` through `SE`, `SE02` matching control.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
-  },
-  BHT: {
-    keyFields: 'Transaction purpose, reference, date, and time values.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare secondary', '/guide/examples/medicare-secondary-payer']],
-  },
-  TRN: {
-    keyFields: '`TRN01=2` referenced trace, `TRN02` trace number, `TRN03` originating company.',
-    usedIn: [['Not in the examples. See Transaction context', '/guide/structure/transaction-context']],
-  },
-  HL: {
-    keyFields: '`HL01` level ID, `HL02` parent ID, `HL03` level code, `HL04` child indicator.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Multiple', '/guide/examples/multiple-interchanges']],
-  },
-  NM1: {
-    keyFields: 'Entity identifier, entity type, name, and example identifier values.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
-  },
-  EB: {
-    keyFields: '`EB01` status, `EB03` service type, and nearby plan and context values.',
-    usedIn: [['Single', '/guide/examples/single-eb'], ['All complete examples', '/guide/reference/examples']],
-  },
-  DTP: {
-    keyFields: 'Date qualifier, format qualifier, and example date value.',
-    usedIn: [['Medicare secondary', '/guide/examples/medicare-secondary-payer'], ['Medicare Advantage', '/guide/examples/medicare-advantage']],
-  },
-  MSG: {
-    keyFields: 'Example message text, read with its surrounding `EB` and hierarchy.',
-    usedIn: [
-      ['Primary and secondary', '/guide/examples/medicare-primary-commercial-secondary'],
-      ['Medicare Advantage', '/guide/examples/medicare-advantage'],
-      ['X12-RFI-2628', 'https://x12.org/resources/requests-for-interpretation/rfi-2628-msg-segment-271'],
-    ],
-  },
-  LS: {
-    keyFields: 'Opens loop `2120` in the examples. `LS01` must match `LE01`.',
-    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
-  },
-  LE: {
-    keyFields: '`LE01` closes the loop that `LS01` opened.',
-    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
-  },
-  HSD: {
-    keyFields: '`HSD01` quantity qualifier, `HSD02` quantity, `HSD05` and `HSD06` period.',
-    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
-  },
-  REF: {
-    keyFields: '`REF01` qualifier, `REF02` identifier.',
-    usedIn: [['Eligibility and benefit statements', '/guide/structure/eligibility-benefits']],
-  },
-});
 
 /** @param {SegmentDefinition} definition @param {string[]} fields @returns {string} */
 function segmentExplanation(definition, fields) {
@@ -329,7 +281,7 @@ function segmentExplanation(definition, fields) {
 }
 
 /** @type {Readonly<Record<string, Record<string, string>>>} */
-const CODE_EXPLANATIONS = Object.freeze({
+const CODE_EXPLANATIONS = {
   ISA01: { '00': 'The value 00 means no authorization information is present.' },
   ISA03: { '00': 'The value 00 means no security information is present.' },
   ISA05: { ZZ: 'ZZ is the mutually defined sender identifier qualifier.' },
@@ -367,7 +319,7 @@ const CODE_EXPLANATIONS = Object.freeze({
   EB03: { '30': 'The value 30 identifies health benefit plan coverage as the service type.' },
   DTP01: { '291': 'The value 291 means that the date is when the plan is in effect.' },
   DTP02: { D8: 'The value D8 identifies a single date in CCYYMMDD format.' },
-});
+};
 
 /** @param {SegmentDefinition} definition @param {string[]} fields @returns {WalkthroughField[]} */
 function fieldsForSegment(definition, fields) {
@@ -396,7 +348,6 @@ function fieldsForSegment(definition, fields) {
 
 /**
  * Build the ordered, source-backed data used by the example walkthrough.
- * This is intentionally limited to source segment and field views.
  *
  * @param {string} source
  * @returns {{ interchanges: Array<{ ordinal: number, segments: Array<{ name: string, raw: string, explanation: string, fields: WalkthroughField[] }> }> }}
