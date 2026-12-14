@@ -21,9 +21,9 @@
         "check": "pnpm run lint && pnpm run test && pnpm run typecheck"
     },
     "devDependencies": {
-        "@jarsec/eslint-config": "7.5.3",
-        "@types/node": "26.6.6",
-        "eslint": "10.15.0",
+        "@jarsec/eslint-config": "7.5.4",
+        "@types/node": "26.6.11",
+        "eslint": "10.16.0",
         "typescript": "6.0.3",
         "vitest": "catalog:"
     }
