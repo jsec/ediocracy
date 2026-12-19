@@ -118,7 +118,10 @@ export type RouteProfile<View, FindingCode extends string> = {
     memberIdPlaceholders?: string[];
     /** The route's name. */
     name: string;
-    /** The 2100A NM109 values whose responses `interpretRoute(entry)` applies this profile to. */
+    /**
+     * The 2100A NM109 values whose responses `interpretRoute(entry)` applies this profile to. When
+     * `source` is set, any other NM109 is reported.
+     */
     payerIds: string[];
     /**
      * Builds the route's view of one member. Problems found are passed to `report`. `entry` is
@@ -132,13 +135,11 @@ export type RouteProfile<View, FindingCode extends string> = {
     ) => View;
     /** The 2100B NM101 values the route allows. */
     receiverEntityCodes?: string[];
-    /** The 2100A NM101, NM108 and NM109 the route sends. When left out, 2100A is not checked. */
+    /** The 2100A NM101 and NM108 the route sends. When left out, 2100A is not checked. */
     source?: {
         /** NM101. */
         entityCode: string;
-        /** NM109, or the list of NM109 values the route allows. */
-        id: string | string[];
-        /** NM108, or the list of NM108 values the route allows. */
-        idQualifier: string | string[];
+        /** The NM108 values the route allows. */
+        idQualifiers: string[];
     };
 };

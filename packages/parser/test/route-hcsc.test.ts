@@ -94,7 +94,7 @@ describe('hcscProfile', () => {
             expect(result.findings).toMatchObject([
                 {
                     code: 'unexpected-source',
-                    message: '2100A NM108 "FI" is not "PI" (HCSC v1.1)',
+                    message: '2100A NM108 "FI" is not one of PI (HCSC v1.1)',
                 },
             ]);
         });

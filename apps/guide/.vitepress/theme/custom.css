@@ -418,19 +418,6 @@ body {
   color: inherit;
 }
 
-.vp-doc .edi-pull {
-  max-width: 52ch;
-  font-size: 20px;
-  line-height: 1.6;
-  color: var(--edi-text-1);
-}
-
-.vp-doc .edi-pull code {
-  padding: 0;
-  background: none;
-  font-size: 1em;
-}
-
 .vp-doc .custom-block {
   border: 1px solid var(--edi-divider);
   border-radius: 10px;

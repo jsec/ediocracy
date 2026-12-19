@@ -39,7 +39,6 @@ export const humanaProfile: RouteProfile<HumanaView, HumanaFindingCode> = {
     receiverEntityCodes: ['1P', '2B', '36', '80', 'FA', 'GP', 'P5'],
     source: {
         entityCode: 'PR',
-        id: PAYER_IDS,
-        idQualifier: 'PI',
+        idQualifiers: ['PI'],
     },
 };

@@ -125,7 +125,6 @@ export const hcscProfile: RouteProfile<HcscView, HcscFindingCode> = {
     readMember: readHcsc,
     source: {
         entityCode: 'PR',
-        id: PAYER_IDS,
-        idQualifier: 'PI',
+        idQualifiers: ['PI'],
     },
 };

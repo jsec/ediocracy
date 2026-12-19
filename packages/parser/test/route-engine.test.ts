@@ -39,8 +39,7 @@ const testProfile: RouteProfile<string, 'odd-member'> = {
     receiverEntityCodes: ['1P'],
     source: {
         entityCode: 'PR',
-        id: 'P1',
-        idQualifier: 'PI',
+        idQualifiers: ['PI'],
     },
 };
 
@@ -57,19 +56,14 @@ const anyLevelProfile: RouteProfile<string, 'odd-member'> = {
 
 const listProfile: RouteProfile<string, 'odd-member'> = {
     ...testProfile,
-    source: {
-        entityCode: 'PR',
-        id: ['61101', '65065'],
-        idQualifier: 'PI',
-    },
+    payerIds: ['61101', '65065'],
 };
 
 const qualifierListProfile: RouteProfile<string, 'odd-member'> = {
     ...testProfile,
     source: {
         entityCode: 'PR',
-        id: 'P1',
-        idQualifier: ['FI', 'PI'],
+        idQualifiers: ['FI', 'PI'],
     },
 };
 
@@ -170,7 +164,7 @@ describe('interpretRoute', () => {
             expect(codesAndTags(result.findings)).toEqual(['unexpected-receiver NM1']);
         });
 
-        it('should accept each NM109 in a source id list', () => {
+        it('should accept each NM109 in payerIds', () => {
             const results = ['61101', '65065'].map((id) => {
                 const levels = `HL*1**20*1~NM1*PR*2*HUMANA*****PI*${id}~HL*2*1*21*1~NM1*1P*2*R*****XX*1~`;
 
@@ -180,7 +174,7 @@ describe('interpretRoute', () => {
             expect(results.map(result => result.findings)).toEqual([[], []]);
         });
 
-        it('should report an NM109 not in a source id list', () => {
+        it('should report an NM109 not in payerIds', () => {
             const levels = 'HL*1**20*1~NM1*PR*2*HUMANA*****PI*12345~HL*2*1*21*1~NM1*1P*2*R*****XX*1~';
 
             const result = interpretRoute(entry271(levels), listProfile);

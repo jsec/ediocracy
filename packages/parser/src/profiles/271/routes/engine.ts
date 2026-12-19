@@ -125,14 +125,8 @@ class RouteInterpreter<View, FindingCode extends string> {
             return;
         }
 
-        const allowedQualifiers = [expected.idQualifier].flat();
-        const allowedQualifierText = typeof expected.idQualifier === 'string'
-            ? `"${expected.idQualifier}"`
-            : `one of ${expected.idQualifier.join(', ')}`;
-        const allowedIds = [expected.id].flat();
-        const allowedIdText = typeof expected.id === 'string'
-            ? `"${expected.id}"`
-            : `one of ${expected.id.join(', ')}`;
+        const idQualifiers = expected.idQualifiers;
+        const payerIds = this.#profile.payerIds;
 
         for (const source of this.#entry.response.sources) {
             const name = source.name;
@@ -150,12 +144,12 @@ class RouteInterpreter<View, FindingCode extends string> {
                 differences.push(`NM101 "${entityCode ?? ''}" is not "${expected.entityCode}"`);
             }
 
-            if (!isOneOf(allowedQualifiers, qualifier)) {
-                differences.push(`NM108 "${qualifier ?? ''}" is not ${allowedQualifierText}`);
+            if (!isOneOf(idQualifiers, qualifier)) {
+                differences.push(`NM108 "${qualifier ?? ''}" is not one of ${idQualifiers.join(', ')}`);
             }
 
-            if (!isOneOf(allowedIds, id)) {
-                differences.push(`NM109 "${id ?? ''}" is not ${allowedIdText}`);
+            if (!isOneOf(payerIds, id)) {
+                differences.push(`NM109 "${id ?? ''}" is not one of ${payerIds.join(', ')}`);
             }
 
             if (differences.length === 0) {

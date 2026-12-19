@@ -111,7 +111,6 @@ export const hetsProfile: RouteProfile<MedicareView, HetsFindingCode> = {
     receiverEntityCodes: ['1P', '80', 'FA'],
     source: {
         entityCode: 'PR',
-        id: 'CMS',
-        idQualifier: 'PI',
+        idQualifiers: ['PI'],
     },
 };

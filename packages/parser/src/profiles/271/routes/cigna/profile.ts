@@ -23,43 +23,36 @@ const PAYER_IDS = [
     '62308',
 ];
 
-const BIRTH_DATE_NOT_MATCHED = 'The date of birth is missing or doesn\'t match.';
-const MEMBER_ID_NOT_MATCHED = 'The member ID is missing or doesn\'t match.';
-const MEMBER_NOT_FOUND = 'No member matches the request.';
-const MULTIPLE_MEMBERS_FOUND = 'More than one member matches the request, and Cigna can\'t choose '
-    + 'one.';
-const NAME_NOT_MATCHED = 'The member\'s name is missing or doesn\'t match.';
-
 // The guide's 7.2.1 codes, as subscriber and dependent pairs.
 const ERROR_CODES = [
     {
         condition: 'member-not-found',
         dependent: '67',
-        description: MEMBER_NOT_FOUND,
+        description: 'No member matches the request.',
         subscriber: '75',
     },
     {
         condition: 'multiple-members-found',
         dependent: '68',
-        description: MULTIPLE_MEMBERS_FOUND,
+        description: 'More than one member matches the request, and Cigna can\'t choose one.',
         subscriber: '76',
     },
     {
         condition: 'member-id-not-matched',
         dependent: '64',
-        description: MEMBER_ID_NOT_MATCHED,
+        description: 'The member ID is missing or doesn\'t match.',
         subscriber: '72',
     },
     {
         condition: 'name-not-matched',
         dependent: '65',
-        description: NAME_NOT_MATCHED,
+        description: 'The member\'s name is missing or doesn\'t match.',
         subscriber: '73',
     },
     {
         condition: 'birth-date-not-matched',
         dependent: '58',
-        description: BIRTH_DATE_NOT_MATCHED,
+        description: 'The date of birth is missing or doesn\'t match.',
         subscriber: '58',
     },
 ];
@@ -98,7 +91,6 @@ export const cignaProfile: RouteProfile<CignaView, CignaFindingCode> = {
     readMember: readCigna,
     source: {
         entityCode: 'PR',
-        id: PAYER_IDS,
-        idQualifier: ['FI', 'PI'],
+        idQualifiers: ['FI', 'PI'],
     },
 };

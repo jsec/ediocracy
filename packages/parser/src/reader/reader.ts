@@ -135,11 +135,7 @@ class Reader {
                     trailer: segment,
                 });
 
-                open.groups.push({
-                    header: open.group.header,
-                    trailer: segment,
-                    transactions: open.group.transactions,
-                });
+                open.groups.push({ ...open.group, trailer: segment });
                 open.group = undefined;
 
                 return;
@@ -193,11 +189,7 @@ class Reader {
                     trailer: segment,
                 });
 
-                open.group.transactions.push({
-                    header: open.transaction.header,
-                    segments: open.transaction.segments,
-                    trailer: segment,
-                });
+                open.group.transactions.push({ ...open.transaction, trailer: segment });
                 open.transaction = undefined;
 
                 return;
