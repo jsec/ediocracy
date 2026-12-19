@@ -2,7 +2,7 @@
     "name": "ediocracy",
     "private": true,
     "type": "module",
-    "packageManager": "pnpm@12.27.0",
+    "packageManager": "pnpm@12.29.0",
     "scripts": {
         "build": "turbo run build",
         "check": "turbo run check",
@@ -14,7 +14,7 @@
     "devDependencies": {
         "@commitlint/cli": "21.3.0",
         "@commitlint/config-conventional": "21.3.0",
-        "lefthook": "2.3.1",
+        "lefthook": "2.3.2",
         "turbo": "2.11.14"
     },
     "commitlint": {
