@@ -31,10 +31,10 @@ export type BillingEntry = {
  *   the same EB01, EB02, EB03 and EB06.
  * - `unexpected-inactive-code`: EB01 `6` on a medical response, or `V` on a dental one.
  */
-export type HumanaFindingCode
-    = | 'invalid-grace-month'
-        | 'missing-benefit-message'
-        | 'unexpected-inactive-code';
+export type HumanaFindingCode =
+    | 'invalid-grace-month'
+    | 'missing-benefit-message'
+    | 'unexpected-inactive-code';
 
 /** One member's rows from a Humana response. */
 export type HumanaView = {

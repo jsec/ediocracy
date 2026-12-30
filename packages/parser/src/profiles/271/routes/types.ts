@@ -14,8 +14,8 @@ import type { UhcFindingCode, UhcView } from './uhc/types.js';
  * response's 2100A NM109, and `result` is that profile's result. When no profile lists the payer
  * ID, `route` is `undefined` and `eligibility` is the `interpret271` result.
  */
-export type DetectedRoute
-    = | {
+export type DetectedRoute =
+    | {
         /** `interpret271(entry.response)`. */
         eligibility: Eligibility;
         /** No profile lists the payer ID. */
@@ -99,12 +99,12 @@ export type RouteErrorEntry = RequestErrorEntry & {
  * - `unexpected-source`: a 2100A NM101, NM108 or NM109 other than the route's.
  * - `unlisted-error`: an AAA whose level and AAA03 the route does not list.
  */
-export type RouteFindingCode
-    = | 'member-id-placeholder'
-        | 'unexpected-delimiters'
-        | 'unexpected-receiver'
-        | 'unexpected-source'
-        | 'unlisted-error';
+export type RouteFindingCode =
+    | 'member-id-placeholder'
+    | 'unexpected-delimiters'
+    | 'unexpected-receiver'
+    | 'unexpected-source'
+    | 'unlisted-error';
 
 /** The rules of one route, such as a payer or clearinghouse. */
 export type RouteProfile<View, FindingCode extends string> = {

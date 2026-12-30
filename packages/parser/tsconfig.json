@@ -1,17 +1,9 @@
 {
+  "extends": "@jarsec/tsconfig/node/lib-monorepo",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "target": "ES2025",
     "lib": ["ES2025", "esnext.temporal"],
-    "types": ["node"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
-    "skipLibCheck": true,
     "noEmit": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]
